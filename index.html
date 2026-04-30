@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rama Krishna Sai Ganta | Web Developer & Project Manager</title>
+  <meta name="description" content="Rama Krishna Sai Ganta - Web Developer with MSc Project Management. Full-stack developer experienced in React, Node.js, and real-world client projects. Based in London, UK.">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --green: #00ff41;
+      --green-dim: #00cc33;
+      --green-faint: rgba(0,255,65,0.08);
+      --green-border: rgba(0,255,65,0.3);
+      --bg: #040d08;
+      --bg2: #071210;
+      --text: #c8ffd8;
+      --text-dim: #7abf8e;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Outfit', sans-serif;
+      --terminal: 'Share Tech Mono', monospace;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── BACKGROUND ─── */
+    #matrix-canvas {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      z-index: -2; opacity: 0.22; pointer-events: none;
+    }
+    .scanlines {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,255,65,0.02) 3px, rgba(0,255,65,0.02) 4px);
+      pointer-events: none; z-index: -1;
+    }
+    .bg-glow {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background: radial-gradient(ellipse at 15% 20%, rgba(0,50,20,0.35) 0%, transparent 60%),
+                  radial-gradient(ellipse at 85% 80%, rgba(0,30,15,0.25) 0%, transparent 55%);
+      z-index: -3; pointer-events: none;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(4,13,8,0.92); backdrop-filter: blur(16px);
+      border: 1px solid var(--green-border); border-radius: 6px;
+      padding: 0.55rem 1.8rem; z-index: 1000;
+      box-shadow: 0 0 24px rgba(0,255,65,0.15), inset 0 0 12px rgba(0,255,65,0.03);
+      font-family: var(--terminal);
+    }
+    .nav-links { display:flex; gap:1.8rem; list-style:none; align-items:center; }
+    .nav-links a {
+      color: var(--text-dim); text-decoration:none; font-size:0.82rem;
+      letter-spacing: 1px; text-transform: uppercase; transition: all 0.2s;
+      padding: 2px 0; border-bottom: 1px solid transparent;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--green); border-bottom-color: var(--green);
+      text-shadow: 0 0 8px rgba(0,255,65,0.6);
+    }
+    .nav-brand { color: var(--green); font-size: 0.85rem; margin-right: 0.5rem; }
+
+    /* ─── LAYOUT ─── */
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 2rem; }
+    section {
+      min-height: 100vh; display:flex; align-items:center;
+      padding: 110px 0 80px; border-bottom: 1px solid rgba(0,255,65,0.1);
+    }
+    .section-inner { width: 100%; }
+
+    /* ─── SECTION TITLE ─── */
+    .section-title {
+      font-family: var(--terminal); font-size: 1.7rem; color: var(--green);
+      margin-bottom: 2.5rem; display: inline-flex; align-items: center; gap: 0.6rem;
+      position: relative;
+    }
+    .section-title::before { content: "//"; color: var(--text-dim); font-size: 1rem; }
+    .section-title::after {
+      content:''; position:absolute; bottom:-8px; left:0; width:100%; height:1px;
+      background: linear-gradient(90deg, var(--green) 0%, transparent 100%);
+    }
+
+    /* ─── HERO ─── */
+    #home { justify-content: center; }
+    .hero-badge {
+      font-family: var(--terminal); font-size: 0.78rem;
+      background: rgba(0,255,65,0.1); border: 1px solid var(--green-border);
+      color: var(--green); padding: 5px 14px; border-radius: 3px; display:inline-block;
+      margin-bottom: 1.4rem; letter-spacing: 1px;
+      animation: blink-border 2s ease infinite;
+    }
+    @keyframes blink-border {
+      0%,100% { box-shadow: 0 0 4px rgba(0,255,65,0.3); }
+      50% { box-shadow: 0 0 14px rgba(0,255,65,0.7); }
+    }
+    .hero-name {
+      font-family: var(--mono); font-size: clamp(1.8rem, 5vw, 3.6rem);
+      font-weight: 700; line-height: 1.1; color: var(--green);
+      text-shadow: 0 0 30px rgba(0,255,65,0.3);
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-name .dim { color: var(--text-dim); font-size: 0.55em; font-weight: 400; display:block; margin-top: 0.3em; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .hero-tagline {
+      font-size: 1rem; color: var(--text-dim); max-width: 640px;
+      margin: 1.4rem 0 2rem; line-height: 1.8;
+      border-left: 3px solid var(--green); padding-left: 1.2rem;
+      font-family: var(--mono); font-size: 0.9rem;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+    .hero-tagline span { color: var(--green); }
+    .btn-row { display:flex; flex-wrap:wrap; gap: 1rem; animation: fadeUp 0.8s 0.4s ease both; }
+    .btn {
+      padding: 11px 26px; border-radius: 4px; font-family: var(--terminal);
+      font-size: 0.82rem; letter-spacing: 1px; text-decoration: none;
+      display: inline-flex; align-items:center; gap: 8px; transition: all 0.22s;
+      cursor: pointer; border: none;
+    }
+    .btn-primary { background: var(--green); color: #000; font-weight: 700; box-shadow: 0 0 14px rgba(0,255,65,0.5); }
+    .btn-primary:hover { background: #00dd38; box-shadow: 0 0 24px rgba(0,255,65,0.8); transform: translateY(-2px); }
+    .btn-outline { border: 1px solid var(--green); color: var(--green); background: transparent; }
+    .btn-outline:hover { background: rgba(0,255,65,0.12); transform: translateY(-2px); }
+    .btn-ghost { border: 1px solid var(--green-border); color: var(--text-dim); background: transparent; }
+    .btn-ghost:hover { border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+
+    .hero-stats { display:flex; gap:2rem; margin-top: 2.5rem; flex-wrap:wrap; animation: fadeUp 0.8s 0.6s ease both; }
+    .stat { text-align:center; }
+    .stat-num { font-family: var(--mono); font-size: 1.8rem; color: var(--green); font-weight: 700; }
+    .stat-label { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ─── ABOUT ─── */
+    .about-grid { display: grid; grid-template-columns: 1fr 340px; gap: 3rem; align-items: center; }
+    .about-text p { font-size: 0.95rem; line-height: 1.85; color: var(--text-dim); margin-bottom: 1rem; }
+    .about-text p strong { color: var(--text); }
+    .info-pills { display:flex; flex-wrap:wrap; gap: 0.7rem; margin: 1.5rem 0; }
+    .pill {
+      background: var(--green-faint); border: 1px solid var(--green-border);
+      padding: 6px 14px; border-radius: 3px; font-family: var(--mono); font-size: 0.78rem;
+      color: var(--green); display:inline-flex; align-items:center; gap: 6px;
+      transition: all 0.2s; text-decoration: none;
+    }
+    .pill:hover { background: rgba(0,255,65,0.15); border-color: var(--green); }
+    .pill a { color: inherit; text-decoration: none; }
+    .eligibility-box {
+      background: rgba(0,255,65,0.06); border: 1px solid var(--green-border);
+      border-radius: 6px; padding: 1rem 1.2rem; font-size: 0.85rem;
+      display:flex; align-items:flex-start; gap: 10px;
+    }
+    .eligibility-box i { color: var(--green); margin-top: 2px; flex-shrink:0; }
+    .about-card {
+      background: linear-gradient(135deg, rgba(0,30,15,0.8), rgba(0,15,8,0.9));
+      border: 1px solid var(--green-border); border-radius: 10px; padding: 2rem;
+      text-align: center; box-shadow: 0 0 30px rgba(0,255,65,0.07);
+    }
+    .about-card-icon { font-size: 4rem; color: var(--green); margin-bottom: 1rem; display:block; }
+    .status-tag {
+      background: var(--green); color: #000; padding: 4px 14px; border-radius: 20px;
+      font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+      display:inline-block; margin-bottom: 1rem; letter-spacing: 1px;
+    }
+    .contact-quick { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1.5rem; }
+    .contact-quick a {
+      color: var(--text-dim); text-decoration: none; font-family: var(--mono); font-size: 0.8rem;
+      display:flex; align-items:center; gap: 8px; transition: color 0.2s;
+    }
+    .contact-quick a:hover { color: var(--green); }
+    .contact-quick a i { color: var(--green); width:16px; }
+
+    /* ─── SKILLS ─── */
+    .skills-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .skill-group {
+      background: rgba(0,20,10,0.5); border: 1px solid var(--green-border);
+      border-radius: 8px; padding: 1.3rem;
+    }
+    .skill-group-title {
+      font-family: var(--terminal); font-size: 0.78rem; color: var(--green);
+      letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .skill-group-title i { font-size: 0.9rem; }
+    .skill-tags { display:flex; flex-wrap:wrap; gap: 0.5rem; }
+    .skill-tag {
+      background: var(--green-faint); border: 1px solid var(--green-border);
+      padding: 5px 12px; border-radius: 3px; font-family: var(--mono); font-size: 0.78rem;
+      color: var(--text); transition: all 0.18s; cursor: default;
+    }
+    .skill-tag:hover { background: rgba(0,255,65,0.18); border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+
+    /* ─── PROJECTS ─── */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.6rem; }
+    .project-card {
+      background: rgba(0,18,10,0.6); border: 1px solid var(--green-border);
+      border-radius: 8px; padding: 1.6rem; transition: all 0.28s;
+      position: relative; overflow: hidden;
+    }
+    .project-card::before {
+      content: ''; position:absolute; top:0; left:0; width:4px; height:100%;
+      background: linear-gradient(180deg, var(--green), transparent);
+    }
+    .project-card:hover {
+      transform: translateY(-6px); border-color: var(--green);
+      box-shadow: 0 12px 30px -8px rgba(0,255,65,0.25);
+    }
+    .proj-icon { font-size: 1.6rem; color: var(--green); margin-bottom: 0.9rem; }
+    .project-card h3 { font-family: var(--mono); font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+    .project-card p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 1rem; }
+    .proj-link {
+      display: inline-flex; align-items:center; gap: 6px;
+      color: var(--green); text-decoration:none; font-family: var(--mono); font-size: 0.8rem;
+      border: 1px solid var(--green-border); padding: 5px 12px; border-radius: 3px;
+      transition: all 0.2s; margin-top: auto;
+    }
+    .proj-link:hover { background: rgba(0,255,65,0.1); border-color: var(--green); }
+    .proj-tech { display:flex; flex-wrap:wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+    .tech-badge {
+      font-family: var(--mono); font-size: 0.68rem; background: rgba(0,255,65,0.06);
+      border: 1px solid rgba(0,255,65,0.2); padding: 2px 8px; border-radius: 2px; color: var(--text-dim);
+    }
+
+    /* ─── EXPERIENCE ─── */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content:''; position:absolute; left:0; top:0; bottom:0; width:2px;
+      background: linear-gradient(180deg, var(--green) 0%, rgba(0,255,65,0.1) 100%);
+    }
+    .tl-item { position:relative; margin-bottom: 2.5rem; }
+    .tl-item::before {
+      content:''; position:absolute; left:-2.45rem; top:6px; width:10px; height:10px;
+      background: var(--green); border-radius:50%; box-shadow: 0 0 8px var(--green);
+    }
+    .tl-date { font-family: var(--terminal); font-size: 0.75rem; color: var(--green); letter-spacing: 1px; margin-bottom: 0.3rem; }
+    .tl-role { font-family: var(--mono); font-size: 1rem; font-weight: 600; color: var(--text); }
+    .tl-company { font-size: 0.85rem; color: var(--text-dim); margin: 0.2rem 0 0.7rem; }
+    .tl-desc { font-size: 0.88rem; color: var(--text-dim); line-height: 1.75; }
+    .tl-desc li { margin-bottom: 0.3rem; padding-left: 1rem; position:relative; }
+    .tl-desc li::before { content:'▸'; position:absolute; left:0; color: var(--green); font-size:0.7rem; top:3px; }
+
+    /* ─── CONTACT ─── */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; }
+    .contact-info-section h3 { font-family: var(--mono); font-size: 1.1rem; color: var(--text); margin-bottom: 1.5rem; }
+    .contact-detail {
+      display:flex; align-items:center; gap: 12px; padding: 0.9rem;
+      border: 1px solid var(--green-border); border-radius: 6px; margin-bottom: 0.8rem;
+      transition: all 0.2s; background: var(--green-faint); text-decoration: none;
+    }
+    .contact-detail:hover { border-color: var(--green); background: rgba(0,255,65,0.1); transform: translateX(4px); }
+    .contact-detail i { color: var(--green); width: 18px; text-align:center; flex-shrink:0; }
+    .contact-detail-text { display:flex; flex-direction:column; }
+    .contact-detail-label { font-family: var(--terminal); font-size: 0.7rem; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+    .contact-detail-val { font-family: var(--mono); font-size: 0.85rem; color: var(--text); }
+    .social-links { display:flex; gap: 1rem; margin-top: 1.5rem; }
+    .social-link {
+      width: 42px; height: 42px; border: 1px solid var(--green-border);
+      border-radius: 6px; display:flex; align-items:center; justify-content:center;
+      color: var(--green); text-decoration:none; transition: all 0.2s;
+      font-size: 1rem;
+    }
+    .social-link:hover { background: rgba(0,255,65,0.12); border-color: var(--green); box-shadow: 0 0 12px rgba(0,255,65,0.3); transform: translateY(-2px); }
+
+    /* FORM */
+    .contact-form-section label {
+      display:block; font-family: var(--terminal); font-size: 0.72rem;
+      color: var(--green); letter-spacing: 1px; margin-bottom: 5px; text-transform: uppercase;
+    }
+    .form-group { margin-bottom: 1rem; }
+    .form-input, .form-textarea {
+      width: 100%; background: rgba(0,20,10,0.8); border: 1px solid var(--green-border);
+      border-radius: 4px; padding: 0.85rem 1rem; color: var(--text);
+      font-family: var(--mono); font-size: 0.85rem; transition: all 0.2s;
+      outline: none;
+    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--green); box-shadow: 0 0 10px rgba(0,255,65,0.15); }
+    .form-textarea { resize: vertical; min-height: 120px; }
+    .form-input::placeholder, .form-textarea::placeholder { color: rgba(122,191,142,0.4); }
+    .btn-submit {
+      width: 100%; background: var(--green); color: #000; border: none; padding: 13px;
+      font-family: var(--terminal); font-size: 0.85rem; letter-spacing: 2px; font-weight: 700;
+      border-radius: 4px; cursor: pointer; transition: all 0.2s;
+      display:flex; align-items:center; justify-content:center; gap: 8px;
+    }
+    .btn-submit:hover { background: #00dd38; box-shadow: 0 0 20px rgba(0,255,65,0.6); }
+    #formFeedback { margin-top: 0.8rem; font-family: var(--mono); font-size: 0.82rem; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center; padding: 2.5rem 2rem;
+      border-top: 1px solid rgba(0,255,65,0.1);
+      font-family: var(--terminal); font-size: 0.78rem; color: var(--text-dim);
+    }
+    .footer-links { display:flex; justify-content:center; gap: 1.5rem; margin-bottom: 1rem; flex-wrap:wrap; }
+    .footer-links a { color: var(--text-dim); text-decoration:none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--green); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .about-card { display:none; }
+    }
+    @media (max-width: 700px) {
+      nav { width: 95%; padding: 0.5rem 1rem; }
+      .nav-links { gap: 1rem; font-size: 0.72rem; }
+      .nav-brand { display: none; }
+      section { padding: 90px 0 60px; }
+      .hero-stats { gap: 1.2rem; }
+    }
+    @media (max-width: 480px) {
+      .nav-links a { font-size: 0.68rem; letter-spacing: 0; }
+      .nav-links { gap: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <canvas id="matrix-canvas"></canvas>
+  <div class="scanlines"></div>
+
+  <!-- NAV -->
+  <nav>
+    <ul class="nav-links">
+      <li><span class="nav-brand">RK://</span></li>
+      <li><a href="#home" class="nav-link active">Home</a></li>
+      <li><a href="#about" class="nav-link">Profile</a></li>
+      <li><a href="#skills" class="nav-link">Skills</a></li>
+      <li><a href="#projects" class="nav-link">Projects</a></li>
+      <li><a href="#experience" class="nav-link">Work</a></li>
+      <li><a href="#contact" class="nav-link">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <!-- ─── HERO ─── -->
+    <section id="home">
+      <div class="container">
+        <div class="section-inner">
+          <div class="hero-badge"><i class="fas fa-circle" style="font-size:0.5rem; color:#0f0;"></i>&nbsp; AVAILABLE FOR HIRE · LONDON, UK</div>
+          <h1 class="hero-name">
+            Rama Krishna Sai Ganta
+            <span class="dim">[ Web Developer &nbsp;|&nbsp; MSc Project Management ]</span>
+          </h1>
+          <p class="hero-tagline">
+            >_ Building <span>real-world full-stack websites</span> — authentication, dashboards, booking systems, enquiry management.<br>
+            Client work in <span>travel · logistics · food · business</span>. Available for part-time &amp; freelance roles.
+          </p>
+          <div class="btn-row">
+            <a href="mailto:ramaganta.uk@gmail.com?subject=Hire%20Enquiry%20-%20Web%20Development" class="btn btn-primary"><i class="fas fa-briefcase"></i> Hire Me</a>
+            <a href="#projects" class="btn btn-outline"><i class="fas fa-code"></i> Live Projects</a>
+            <a href="#contact" class="btn btn-ghost"><i class="fas fa-paper-plane"></i> Get In Touch</a>
+            <a href="mailto:ramaganta.uk@gmail.com?subject=CV%20Request&body=Hi%20Rama%2C%20I%20would%20like%20to%20request%20your%20CV%20and%20portfolio." class="btn btn-ghost"><i class="fas fa-file-alt"></i> Request CV</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><div class="stat-num">6+</div><div class="stat-label">Live Projects</div></div>
+            <div class="stat"><div class="stat-num">2+</div><div class="stat-label">Years Experience</div></div>
+            <div class="stat"><div class="stat-num">20h</div><div class="stat-label">Available/Week</div></div>
+            <div class="stat"><div class="stat-num">UK</div><div class="stat-label">Based in London</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ABOUT ─── -->
+    <section id="about">
+      <div class="container">
+        <div class="section-inner">
+          <h2 class="section-title">personal_profile</h2>
+          <div class="about-grid">
+            <div class="about-text">
+              <p>Web Developer with a background in <strong>Information Technology</strong> and currently pursuing an <strong>MSc in Project Management</strong> at BPP University, London. Experienced in building and deploying real-world websites with features such as authentication, dashboards, booking systems, and enquiry management.</p>
+              <p>Comfortable working across the full stack — React, Node.js, MongoDB, Firebase, MySQL. Delivered client projects in <strong>travel, logistics, food, and business</strong> domains. Seeking <strong>part-time or freelance</strong> web development opportunities in London & remote.</p>
+              <div class="info-pills">
+                <span class="pill"><i class="fas fa-map-marker-alt"></i> Hounslow, London, UK</span>
+                <a class="pill" href="mailto:ramaganta.uk@gmail.com"><i class="fas fa-envelope"></i> ramaganta.uk@gmail.com</a>
+                <a class="pill" href="tel:+447352693055"><i class="fas fa-phone"></i> +44 7352 693055</a>
+                <span class="pill"><i class="fas fa-university"></i> BPP University, London</span>
+                <span class="pill"><i class="fas fa-graduation-cap"></i> B.Tech — Information Technology</span>
+              </div>
+              <div class="eligibility-box">
+                <i class="fas fa-id-card"></i>
+                <div>
+                  <strong>UK Work Eligibility:</strong> Eligible to work <strong>20 hours/week</strong> during term time, full-time during university breaks (Student Visa). Ready for part-time and freelance web development roles immediately.
+                </div>
+              </div>
+            </div>
+            <div class="about-card">
+              <span class="about-card-icon"><i class="fas fa-laptop-code"></i></span>
+              <div class="status-tag">● OPEN FOR FREELANCE</div>
+              <p style="font-size:0.82rem; color:var(--text-dim); margin-bottom:1.5rem;">Available for part-time & remote web development projects</p>
+              <div class="contact-quick">
+                <a href="mailto:ramaganta.uk@gmail.com"><i class="fas fa-envelope"></i> ramaganta.uk@gmail.com</a>
+                <a href="tel:+447352693055"><i class="fas fa-phone"></i> +44 7352 693055</a>
+                <a href="https://wa.me/447352693055" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp Me</a>
+                <a href="mailto:ramaganta.uk@gmail.com?subject=CV%20Request&body=Hi%20Rama%2C%20please%20send%20me%20your%20CV." target="_blank"><i class="fas fa-file-alt"></i> Request CV</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SKILLS ─── -->
+    <section id="skills">
+      <div class="container">
+        <div class="section-inner">
+          <h2 class="section-title">key_skills</h2>
+          <div class="skills-categories">
+            <div class="skill-group">
+              <div class="skill-group-title"><i class="fas fa-code"></i> Frontend</div>
+              <div class="skill-tags">
+                <span class="skill-tag">HTML5 / CSS3</span>
+                <span class="skill-tag">Bootstrap</span>
+                <span class="skill-tag">JavaScript ES6+</span>
+                <span class="skill-tag">React.js</span>
+                <span class="skill-tag">Responsive Design</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <div class="skill-group-title"><i class="fas fa-server"></i> Backend</div>
+              <div class="skill-tags">
+                <span class="skill-tag">Node.js</span>
+                <span class="skill-tag">Express.js</span>
+                <span class="skill-tag">REST APIs</span>
+                <span class="skill-tag">JWT Auth</span>
+                <span class="skill-tag">Firebase</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <div class="skill-group-title"><i class="fas fa-database"></i> Databases</div>
+              <div class="skill-tags">
+                <span class="skill-tag">MongoDB</span>
+                <span class="skill-tag">MySQL</span>
+                <span class="skill-tag">Firebase Firestore</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <div class="skill-group-title"><i class="fas fa-cloud"></i> DevOps & Cloud</div>
+              <div class="skill-tags">
+                <span class="skill-tag">AWS</span>
+                <span class="skill-tag">Nginx</span>
+                <span class="skill-tag">Linux (Ubuntu)</span>
+                <span class="skill-tag">Git / GitHub</span>
+                <span class="skill-tag">Domain / DNS Setup</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <div class="skill-group-title"><i class="fas fa-chart-bar"></i> Data & Analytics</div>
+              <div class="skill-tags">
+                <span class="skill-tag">Power BI</span>
+                <span class="skill-tag">Advanced Excel</span>
+                <span class="skill-tag">SEO Basics</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <div class="skill-group-title"><i class="fas fa-shield-alt"></i> Security & OS</div>
+              <div class="skill-tags">
+                <span class="skill-tag">Kali Linux</span>
+                <span class="skill-tag">Burp Suite</span>
+                <span class="skill-tag">Cybersecurity basics</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── PROJECTS ─── -->
+    <section id="projects">
+      <div class="container">
+        <div class="section-inner">
+          <h2 class="section-title">live_projects</h2>
+          <div class="projects-grid">
+
+            <div class="project-card">
+              <div class="proj-icon"><i class="fas fa-car"></i></div>
+              <h3>Go Panda Cars</h3>
+              <p>Full-stack car rental platform with user login system, admin dashboard, and complete booking management flow.</p>
+              <div class="proj-tech">
+                <span class="tech-badge">React</span>
+                <span class="tech-badge">Node.js</span>
+                <span class="tech-badge">MongoDB</span>
+                <span class="tech-badge">JWT Auth</span>
+              </div>
+              <a href="https://gopandacars.in" target="_blank" rel="noopener" class="proj-link">
+                <i class="fas fa-external-link-alt"></i> gopandacars.in
+              </a>
+            </div>
+
+            <div class="project-card">
+              <div class="proj-icon"><i class="fas fa-truck"></i></div>
+              <h3>Sreshta Courier System</h3>
+              <p>Courier management platform with authentication, admin dashboard, and shipment tracking functionality.</p>
+              <div class="proj-tech">
+                <span class="tech-badge">Node.js</span>
+                <span class="tech-badge">MongoDB</span>
+                <span class="tech-badge">Express</span>
+              </div>
+              <a href="https://sreshtacourier.com" target="_blank" rel="noopener" class="proj-link">
+                <i class="fas fa-external-link-alt"></i> sreshtacourier.com
+              </a>
+            </div>
+
+            <div class="project-card">
+              <div class="proj-icon"><i class="fas fa-plane"></i></div>
+              <h3>SKH Travels</h3>
+              <p>Travel website with tour package listings, enquiry system, and fully responsive mobile-first UI.</p>
+              <div class="proj-tech">
+                <span class="tech-badge">HTML/CSS</span>
+                <span class="tech-badge">JavaScript</span>
+                <span class="tech-badge">Node.js</span>
+              </div>
+              <a href="https://skhtravels.com" target="_blank" rel="noopener" class="proj-link">
+                <i class="fas fa-external-link-alt"></i> skhtravels.com
+              </a>
+            </div>
+
+            <div class="project-card">
+              <div class="proj-icon"><i class="fas fa-utensils"></i></div>
+              <h3>The Royal Mandi</h3>
+              <p>Restaurant website with menu display, customer engagement features, and fully mobile-friendly experience.</p>
+              <div class="proj-tech">
+                <span class="tech-badge">React</span>
+                <span class="tech-badge">CSS</span>
+                <span class="tech-badge">Firebase</span>
+              </div>
+              <a href="https://theroyalmandi.co.uk" target="_blank" rel="noopener" class="proj-link">
+                <i class="fas fa-external-link-alt"></i> theroyalmandi.co.uk
+              </a>
+            </div>
+
+            <div class="project-card">
+              <div class="proj-icon"><i class="fas fa-graduation-cap"></i></div>
+              <h3>NextStep Overseas Consultz</h3>
+              <p>Overseas consultancy platform with service pages, detailed information, and lead capture forms.</p>
+              <div class="proj-tech">
+                <span class="tech-badge">HTML/CSS</span>
+                <span class="tech-badge">JavaScript</span>
+              </div>
+              <a href="https://nextstepoverseasconsultz.in" target="_blank" rel="noopener" class="proj-link">
+                <i class="fas fa-external-link-alt"></i> nextstepoverseasconsultz.in
+              </a>
+            </div>
+
+            <div class="project-card">
+              <div class="proj-icon"><i class="fas fa-globe"></i></div>
+              <h3>Uruvada Business Site</h3>
+              <p>Business website with clean professional UI, responsive structure, and optimised for lead generation.</p>
+              <div class="proj-tech">
+                <span class="tech-badge">HTML/CSS</span>
+                <span class="tech-badge">Bootstrap</span>
+              </div>
+              <a href="https://uruvada.in" target="_blank" rel="noopener" class="proj-link">
+                <i class="fas fa-external-link-alt"></i> uruvada.in
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── EXPERIENCE ─── -->
+    <section id="experience">
+      <div class="container">
+        <div class="section-inner">
+          <h2 class="section-title">experience_&_education</h2>
+          <div class="timeline">
+
+            <div class="tl-item">
+              <div class="tl-date">2023 — 2025</div>
+              <div class="tl-role">Freelance Web Developer</div>
+              <div class="tl-company">Self-employed · Remote & Client-based</div>
+              <ul class="tl-desc">
+                <li>Developed and deployed 6+ client websites across travel, food, logistics, and business industries</li>
+                <li>Built full-stack applications with booking systems, admin dashboards, and user authentication</li>
+                <li>Implemented backend logic using Node.js/Express and managed databases (MongoDB, MySQL, Firebase)</li>
+                <li>Handled end-to-end delivery: domain setup, server deployment via Nginx, hosting and DNS configuration</li>
+                <li>Maintained ongoing client relationships with updates and support</li>
+              </ul>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-date">2025 — 2027 (Expected)</div>
+              <div class="tl-role">MSc Project Management with Professional Development</div>
+              <div class="tl-company">BPP University · London, UK</div>
+              <ul class="tl-desc">
+                <li>Developing skills in project leadership, agile methodologies, and strategic business alignment</li>
+                <li>Available to work 20 hours/week during term; full-time during university breaks</li>
+              </ul>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-date">Completed 2023</div>
+              <div class="tl-role">Bachelor of Technology — Information Technology</div>
+              <div class="tl-company">India</div>
+              <ul class="tl-desc">
+                <li>Foundation in full-stack development, data structures, databases, and networking</li>
+                <li>Explored cybersecurity principles, Linux administration, and software engineering</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── CONTACT ─── -->
+    <section id="contact">
+      <div class="container">
+        <div class="section-inner">
+          <h2 class="section-title">contact_me</h2>
+          <div class="contact-grid">
+
+            <div class="contact-info-section">
+              <h3>Let's build something together.</h3>
+
+              <a href="mailto:ramaganta.uk@gmail.com?subject=Web%20Development%20Enquiry" class="contact-detail">
+                <i class="fas fa-envelope"></i>
+                <div class="contact-detail-text">
+                  <span class="contact-detail-label">Email</span>
+                  <span class="contact-detail-val">ramaganta.uk@gmail.com</span>
+                </div>
+              </a>
+
+              <a href="tel:+447352693055" class="contact-detail">
+                <i class="fas fa-phone"></i>
+                <div class="contact-detail-text">
+                  <span class="contact-detail-label">Phone / WhatsApp</span>
+                  <span class="contact-detail-val">+44 7352 693055</span>
+                </div>
+              </a>
+
+              <a href="https://wa.me/447352693055?text=Hi%20Rama%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener" class="contact-detail">
+                <i class="fab fa-whatsapp"></i>
+                <div class="contact-detail-text">
+                  <span class="contact-detail-label">WhatsApp</span>
+                  <span class="contact-detail-val">Click to start a chat</span>
+                </div>
+              </a>
+
+              <a href="https://www.linkedin.com/in/ramaganta" target="_blank" rel="noopener" class="contact-detail">
+                <i class="fab fa-linkedin"></i>
+                <div class="contact-detail-text">
+                  <span class="contact-detail-label">LinkedIn</span>
+                  <span class="contact-detail-val">linkedin.com/in/ramaganta</span>
+                </div>
+              </a>
+
+              <div class="contact-detail" style="cursor:default;">
+                <i class="fas fa-map-marker-alt"></i>
+                <div class="contact-detail-text">
+                  <span class="contact-detail-label">Location</span>
+                  <span class="contact-detail-val">Hounslow, London, UK</span>
+                </div>
+              </div>
+
+              <div class="social-links">
+                <a href="mailto:ramaganta.uk@gmail.com" class="social-link" aria-label="Email" title="Send Email"><i class="fas fa-envelope"></i></a>
+                <a href="https://wa.me/447352693055" target="_blank" rel="noopener" class="social-link" aria-label="WhatsApp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://www.linkedin.com/in/ramaganta" target="_blank" rel="noopener" class="social-link" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="https://github.com/ramaganta" target="_blank" rel="noopener" class="social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="mailto:ramaganta.uk@gmail.com?subject=CV%20Request&body=Hi%20Rama%2C%20could%20you%20please%20send%20me%20your%20CV%20and%20portfolio%20links%3F" class="social-link" aria-label="Request CV" title="Request CV"><i class="fas fa-file-alt"></i></a>
+              </div>
+            </div>
+
+            <div class="contact-form-section">
+              <form id="contactForm">
+                <div class="form-group">
+                  <label for="name">Your Name</label>
+                  <input type="text" id="name" class="form-input" placeholder="e.g. John Smith" required>
+                </div>
+                <div class="form-group">
+                  <label for="email">Email Address</label>
+                  <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                  <label for="subject">Subject</label>
+                  <input type="text" id="subject" class="form-input" placeholder="e.g. Freelance project, Part-time role...">
+                </div>
+                <div class="form-group">
+                  <label for="message">Message</label>
+                  <textarea id="message" class="form-textarea" placeholder="Tell me about your project or opportunity..." required></textarea>
+                </div>
+                <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> SEND MESSAGE</button>
+                <div id="formFeedback"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#about">Profile</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+      <a href="mailto:ramaganta.uk@gmail.com">Email</a>
+      <a href="https://wa.me/447352693055" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://www.linkedin.com/in/ramaganta" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <p>© 2025 Rama Krishna Sai Ganta &nbsp;·&nbsp; Web Developer &amp; MSc Project Management &nbsp;·&nbsp; London, UK</p>
+    <p style="margin-top:0.4rem; color:rgba(122,191,142,0.4);">Available for part-time &amp; freelance work</p>
+  </footer>
+
+  <script>
+    // ─── MATRIX RAIN ───
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, drops = [];
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*<>?~";
+    function initMatrix() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      const cols = Math.floor(W / 22);
+      drops = Array.from({length: cols}, () => Math.floor(Math.random() * -H));
+    }
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(4,13,8,0.05)";
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < drops.length; i++) {
+        ctx.fillStyle = `rgba(0,255,65,${Math.random() * 0.45 + 0.35})`;
+        ctx.font = "14px 'JetBrains Mono', monospace";
+        const y = drops[i] * 18;
+        if (y > 0 && y < H) ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 22, y);
+        if (y > H && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+      requestAnimationFrame(drawMatrix);
+    }
+    window.addEventListener('resize', initMatrix);
+    initMatrix(); drawMatrix();
+
+    // ─── ACTIVE NAV ───
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    function setActive() {
+      let curr = '';
+      const sp = window.scrollY + 160;
+      sections.forEach(s => { if (sp >= s.offsetTop && sp < s.offsetTop + s.clientHeight) curr = s.id; });
+      navLinks.forEach(l => {
+        l.classList.remove('active');
+        if (l.getAttribute('href') === '#' + curr) l.classList.add('active');
+      });
+    }
+    window.addEventListener('scroll', setActive); setActive();
+
+    // ─── CONTACT FORM — opens mailto with message content ───
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const subject = document.getElementById('subject').value.trim() || 'Portfolio Enquiry';
+      const message = document.getElementById('message').value.trim();
+      if (!name || !email || !message) {
+        const fb = document.getElementById('formFeedback');
+        fb.innerHTML = "<i class='fas fa-exclamation-triangle' style='color:#ff5555;'></i>&nbsp; Please fill in all required fields.";
+        fb.style.color = "#ff5555";
+        setTimeout(() => fb.innerHTML = '', 3000);
+        return;
+      }
+      const body = `Hi Rama,\n\nMy name is ${name} and I am contacting you from your portfolio.\n\n${message}\n\nMy email: ${email}`;
+      const mailtoLink = `mailto:ramaganta.uk@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoLink;
+      const fb = document.getElementById('formFeedback');
+      fb.innerHTML = "<i class='fas fa-check-circle'></i>&nbsp; Your mail app should open now. Alternatively email ramaganta.uk@gmail.com directly.";
+      fb.style.color = "#00ff41";
+      this.reset();
+      setTimeout(() => fb.innerHTML = '', 6000);
+    });
+
+    // ─── FADE-IN ON SCROLL (lightweight AOS replacement) ───
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity = 1; e.target.style.transform = 'translateY(0)'; } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.project-card, .tl-item, .skill-group').forEach(el => {
+      el.style.opacity = '0'; el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
